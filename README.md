@@ -1,2 +1,107 @@
-# notepad-manual-assistant
-Notepad++ manual assistant with local retrieval and evidence-grounded API answers.
+# Notepad++ 手册 AI 助手
+
+当前版本：0.6 问答优化版。新增不同措辞的开发诊断题、话题切换与连续追问改进、信息不足时的本地定向追问，以及有限的强断言检查。检索区分原问题词和扩展词的权重，避免普通术语扩展淹没用户原意。简单操作要求短答，故障排查先给可验证检查，不堆叠无关教程。详见 `优化策略与验证_v0.6.md`。
+
+沿用0.5的具体插件名称资料检查：全库没有该名称资料时直接说明无法确认，不调用API套用通用安装步骤；已有资料时优先提供对应片段。名称识别和主题识别均为启发式规则；引用与强断言检查不等于逐句事实验证，不能宣称完全消除幻觉。
+
+硅基流动“测试连接”使用官方GET /models接口，不发送生成请求；列表认证通过不代表生成权限、余额和问答质量已验证。其他平台使用最多256个Token的短生成探测。点击测试显示独立诊断窗口和等待计时，单次网络操作超时不超过15秒，不自动重试。Key会清理首尾空白和零宽复制字符；内部非法字符在发送前明确提示，不打印密钥内容。
+
+响应解析兼容字符串和文字块列表。空正文、仅思考字段、长度截断、无效格式、HTTP200业务错误分别提示，并显示脱敏后的响应结构、finish_reason和本次Token计数；不把思考字段当作最终答案，不展示原始响应正文。普通问答继续使用用户设置的超时和原有重试策略。真实平台联调仍需本地Key。
+
+Python + PySide6 的 Windows 11 x64 课程项目。采用本地文本索引检索，结合大模型 API 生成附来源的回答，支持当前会话连续追问。
+
+## 直接运行
+
+本仓库提供源码、手册、测试和打包配置。按下文「打包」生成 EXE 后，可使用以下步骤。
+
+1. 双击 `release/NotepadManualAssistant_v0.6.exe`。程序不要求安装 Python 或 Notepad++。如旧版正在运行，关闭旧版后再打开此版本，窗口标题包含“0.6”。
+2. 不填 Key 也可以勾选“仅检索文档”，提问后查看右侧片段。此模式不是 AI 回答，不保留追问上下文。
+3. 打开“API 设置”，填写你自己的 Key，核对模型名和服务地址。默认地址为 DeepSeek 官方 API；模型名可修改。
+4. 点击“测试连接”。硅基流动接口认证通过后，取消“仅检索文档”，发送简单问题验证生成。其他平台测试可能产生生成用量；问答按平台当前规则计费。
+5. 连续追问沿用当前会话；“新建对话”清空上下文。右侧显示本轮提供给模型的候选证据，回答中的编号对应这些片段。
+
+Key 只保存在内存，退出后需要重新填写。问题、近期对话和相关文档会发送给配置的 API 服务商。应用不自动读取本机 Notepad++ 的文件和设置。普通配置、索引缓存和脱敏日志位于 `%LOCALAPPDATA%/NppManualAssistant`。
+
+请求超时不自动重发，以免产生重复费用。限流或部分临时服务错误最多重试一次。请求期间关闭窗口会等待当前请求结束，最长受超时与重试影响；不会强行销毁运行中的线程。
+
+## 从源码运行
+
+建议 Python 3.12 x64。在项目目录打开 PowerShell：
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python app.py
+```
+
+依赖版本固定；完整依赖快照见 `requirements-lock.txt`。程序只使用 PySide6 Essentials 的 Widgets/Core/Gui，不依赖 WebEngine 或浏览器。
+
+## 知识库与索引
+
+- `resources/docs`：六类中文导读，属于课程项目整理版。
+- `resources/originals`：12 个官方 Markdown 原始快照。
+- `resources/official_docs`：保留来源、去除网页元数据后供检索的官方内容。
+- `resources/sources.json`：固定的 Git 提交、采集时间和原文 SHA-256。
+- `resources/index.json`：376 个片段的预建索引。
+- `resources/MANUAL-LICENSE.txt`：官方手册版权及 GNU FDL 原文。
+
+检索使用中文字符二元组、英文词和术语别名，采用 BM25 风格排序；不下载嵌入模型、不使用向量数据库。它是 RAG 的文本检索实现。索引分数仅用于排序，不代表事实正确概率。
+
+更新中文内容后重建索引：
+
+```powershell
+.venv\Scripts\python scripts/rebuild_index.py
+```
+
+需要联网更新官方快照时执行下列脚本。它会固定本次获取的提交，下载后重新建立索引；更新后必须重新核对中文导读并运行测试。
+
+```powershell
+.venv\Scripts\python scripts/prepare_knowledge.py
+```
+
+运行时检查文档指纹；索引缺失或过期时在用户缓存目录重建。重建不会覆盖安装目录中的资源。
+
+## 测试
+
+```powershell
+.venv\Scripts\python scripts/run_tests.py
+.venv\Scripts\python scripts/evaluate.py
+.venv\Scripts\python scripts/evaluate_quality.py
+```
+
+依次执行自动化检查、原20题检索回归和新增40场景开发诊断。新增题集包含24道检索题、8个上下文场景和8个边界场景，结果输出到 `reports/quality_current.json`。74项自动化检查和离线诊断均不调用真实API。检索测试不等于模型正确性测试。当前版本结果见 `优化策略与验证_v0.6.md`；`reports/测试报告.md` 保留为历史记录。
+
+真实 API 验收可使用界面逐题测试，或运行下列脚本。脚本会明确提示费用，并通过隐藏输入接收 Key，不保存 Key；输出结果需人工核查。
+
+```powershell
+.venv\Scripts\python scripts/live_evaluate.py
+```
+
+## 打包
+
+```powershell
+.venv\Scripts\python -m PyInstaller packaging/assistant.spec --distpath release --workpath build --noconfirm
+```
+
+在 Windows x64 上构建 Windows x64 发布包。EXE 内含运行时与文档，首次启动需解压到临时目录。未签名版本可能显示系统信誉提示；本项目不包含代码签名。
+
+打包配置会排除构建环境中可能被错误收集的第三方`icuuc.dll`，避免覆盖Qt所需的Windows 11系统ICU。请保留此规则；目标系统明确为Windows 11 x64。
+
+## 模块
+
+`ui.py` 界面与后台任务；`config.py` 普通配置；`knowledge.py` 文档与索引生命周期；`retrieval.py` 排序检索；`topics.py` 主题线索；`conversation.py` 会话上下文；`answer_policy.py` 本地追问与有限措辞检查；`evidence.py` 具体插件资料检查；`qa.py` 问答编排；`llm.py` API；`diagnostics.py` 脱敏诊断。
+
+## 已知限制
+
+1. 开发侧未接收真实Key，自动批量模型评分、真实限流表现和费用未完成验证。用户已报告基础问答、追问和话题切换可用，并发现虚构插件边界失败；该失败是0.5修复的触发案例。
+2. 已在开发机做 Qt 自动化检查；无 Python 的干净 Windows 11 环境仍需最终验收。
+3. 追问采用近期用户问题的启发式补全，复杂指代不保证正确；不包含额外的模型问题改写调用。
+4. 引用编号检查和少数强断言规则不能自动证明每句回答与来源一致；真实模型正确性、简洁性和支持性仍需人工核对，评分标准见 `reports/人工评分标准.md`。
+5. 中文导读不是逐字官方翻译；版本差异和长尾问题应核对英文原文。
+6. 不保存会话，不提供跨会话记忆；第一版不包含流式输出、用户文档上传或多供应商专用适配。
+
+## 文档版权与修改记录
+
+官方手册版权为 Don HO 及贡献者，按 GNU Free Documentation License 1.3 或更高版本提供，无不变章节、封面或封底文本。随附英文原文、来源清单和完整许可。中文导读为本课程项目于 2026-10-21 整理的修改/导读版本，文档部分沿用同一许可；未声称获得 Notepad++ 官方背书。修改记录：新增六类中文导航和教学示例；移除检索副本的 YAML 页面元数据，保留原始快照。
+
+第三方运行依赖及许可证信息见 `THIRD_PARTY_NOTICES.md` 与发布包附带的 `third_party_licenses`。

@@ -1,0 +1,80 @@
+{
+  "collected_at": "2026-10-20T16:57:05.966503+00:00",
+  "repository": "https://github.com/notepad-plus-plus/npp-usermanual",
+  "revision": "41d96945ec8d11d4100356293f4f30e60c1418c0",
+  "software_version": "未锁定单一软件版本；使用时请核对原文的版本条件",
+  "pages": [
+    {
+      "page": "getting-started",
+      "url": "https://npp-user-manual.org/docs/getting-started/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/getting-started.md",
+      "sha256": "3d103036d4c06cfa4115cd360ccb0b2420a1ae2f208aeefe0fb835193cca1291"
+    },
+    {
+      "page": "user-interface",
+      "url": "https://npp-user-manual.org/docs/user-interface/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/user-interface.md",
+      "sha256": "5a87e213499cd891fd68bb6f6535af0304a4b054392cd02759aebdf59fd6aa2d"
+    },
+    {
+      "page": "editing",
+      "url": "https://npp-user-manual.org/docs/editing/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/editing.md",
+      "sha256": "7d9431687aeb46e00620cb937a5486c45e723fbdd73c8c79cf4b113335076e54"
+    },
+    {
+      "page": "files",
+      "url": "https://npp-user-manual.org/docs/files/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/files.md",
+      "sha256": "f652ebbe47f03bd824b3e98c72134801a1f9d1a47b97525b3d94f48fba7c9522"
+    },
+    {
+      "page": "encoding",
+      "url": "https://npp-user-manual.org/docs/encoding/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/encoding.md",
+      "sha256": "bc676d4e4f8d538bfe03a94417ecea84e3b307d28a64a91fd80a249e00b75242"
+    },
+    {
+      "page": "searching",
+      "url": "https://npp-user-manual.org/docs/searching/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/searching.md",
+      "sha256": "4ca53c248f40128f17ff6d1308e600b8c9cc76ce2b0701f6db01e3b413f9d2c1"
+    },
+    {
+      "page": "preferences",
+      "url": "https://npp-user-manual.org/docs/preferences/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/preferences.md",
+      "sha256": "109e42631e67968ea5fdc6d1ac48a2e00de36978b58ad6b32668e8cb9f6901b9"
+    },
+    {
+      "page": "plugins",
+      "url": "https://npp-user-manual.org/docs/plugins/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/plugins.md",
+      "sha256": "77b35f3dd31f468c3272194c4a264e83473a90c0621cd2aa0d98937f94d6cca6"
+    },
+    {
+      "page": "config-files",
+      "url": "https://npp-user-manual.org/docs/config-files/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/config-files.md",
+      "sha256": "079a94ffee6ffb6c7adc2bf6864c4fc095334af9381b17e810db3c516fb4f952"
+    },
+    {
+      "page": "macros",
+      "url": "https://npp-user-manual.org/docs/macros/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/macros.md",
+      "sha256": "f47c6ed93dbd52ab7c806d7afb7048ac1bffbf12aed090cec7d91558f70fdf13"
+    },
+    {
+      "page": "views",
+      "url": "https://npp-user-manual.org/docs/views/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/views.md",
+      "sha256": "868544230d873f13fd8566ea21ff2a98a9609542b566089f1f2968538e19fac2"
+    },
+    {
+      "page": "session",
+      "url": "https://npp-user-manual.org/docs/session/",
+      "raw_url": "https://raw.githubusercontent.com/notepad-plus-plus/npp-usermanual/41d96945ec8d11d4100356293f4f30e60c1418c0/content/docs/session.md",
+      "sha256": "4fc5bcf68406fdc30da1ea9c4ad702d92f55bbc179e28e764ca41d9224a383fc"
+    }
+  ]
+}
