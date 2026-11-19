@@ -11,3 +11,7 @@ release/
 /reports/live_results.json
 /reports/quality_current.json
 /settings.json
+
+/work/
+*.mp4
+

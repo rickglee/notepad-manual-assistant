@@ -1,0 +1,75 @@
+name: Windows validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build_exe:
+        description: Build the Windows x64 executable after validation
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python 3.12 x64
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: x64
+          cache: pip
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run automated checks
+        run: python scripts/run_tests.py
+      - name: Run original retrieval regression
+        run: python scripts/evaluate.py
+      - name: Run extended offline diagnostics
+        run: python scripts/evaluate_quality.py --output reports/quality_ci.json
+      - name: Check report thresholds
+        run: python scripts/check_evaluation.py
+      - name: Upload diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: offline-evaluation
+          path: |
+            reports/retrieval_results.json
+            reports/quality_ci.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Build executable on explicit manual request
+        if: github.event_name == 'workflow_dispatch' && inputs.build_exe
+        run: python -m PyInstaller packaging/assistant.spec --distpath release --workpath build --noconfirm
+      - name: Verify packaged runtime without API
+        if: github.event_name == 'workflow_dispatch' && inputs.build_exe
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath '.\release\NotepadManualAssistant_v0.6.exe' -ArgumentList '--self-test','release/runtime-check' -Wait -PassThru -WindowStyle Hidden
+          if ($process.ExitCode -ne 0) { throw 'Packaged runtime self-test failed.' }
+          $result = Get-Content -Raw -LiteralPath 'release/runtime-check/runtime-check.json' | ConvertFrom-Json
+          if (-not ($result.passed -and $result.frozen)) { throw 'Runtime evidence did not pass.' }
+      - name: Upload Windows application and notices
+        if: github.event_name == 'workflow_dispatch' && inputs.build_exe
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: NotepadManualAssistant-v0.6-Windows-x64
+          path: |
+            release/NotepadManualAssistant_v0.6.exe
+            release/runtime-check/
+            THIRD_PARTY_NOTICES.md
+            third_party_licenses/
+            resources/MANUAL-LICENSE.txt
+          if-no-files-found: error
+          retention-days: 14
+
