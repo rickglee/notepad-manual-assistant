@@ -3,7 +3,7 @@ import re
 from dataclasses import dataclass, replace
 from urllib.parse import urlparse
 import httpx
-from .diagnostics import AppError
+from .diagnostics import AppError, log_event
 
 @dataclass
 class ProbeResult:
@@ -189,17 +189,19 @@ class ModelClient:
                     response = client.post(url, headers={'Authorization':'Bearer '+self.key}, json={
                         'model':self.settings.model,'messages':messages,'stream':False,'max_tokens':max_tokens})
             except httpx.TimeoutException:
-                raise AppError('请求超时；服务端可能已经处理。请稍后手动重试。') from None
+                raise AppError('请求超时；服务端可能已经处理。请稍后手动重试。',code='timeout') from None
             except httpx.RequestError:
-                raise AppError('无法连接模型服务，请检查网络和 API 地址。') from None
+                raise AppError('无法连接模型服务，请检查网络和 API 地址。',code='network') from None
             except UnicodeEncodeError:
                 raise AppError('请求编码失败。Key 已通过半角字符检查，请检查服务地址或系统代理配置。未记录请求内容。') from None
             status = response.status_code
+            log_event('http.completed',status=status,attempt=attempt+1)
             if status in (429,502,503,504) and attempt < retries:
+                log_event('http.retry',status=status,attempt=attempt+1)
                 time.sleep(1)
                 continue
             if status >= 300:
-                raise AppError(self.response_error(response))
+                raise AppError(self.response_error(response),code=f'http_{status}')
             try:
                 data=response.json()
             except ValueError:

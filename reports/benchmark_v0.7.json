@@ -1,0 +1,11 @@
+{
+  "version": "0.7",
+  "python": "3.12.9",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "chunks": 376,
+  "samples": 120,
+  "knowledge_and_retriever_ms": 24.083,
+  "retrieval_p50_ms": 0.804,
+  "retrieval_p95_ms": 1.161,
+  "scope": "development machine; local CPU only; no GUI startup or API latency"
+}

@@ -2,17 +2,19 @@
 
 ## 仓库导读
 
-- [模块设计与实际核心代码](docs/module-design.md)：按13个主题解释输入、输出、设计与源码位置。
+- [工程化设计与交付边界](docs/engineering.md)及[架构决策记录](docs/adr/001-desktop-architecture.md)。
+
+- [模块设计与实际核心代码](docs/module-design.md)：按17个主题解释输入、输出、设计与源码位置。
 - [系统架构与请求流程](docs/architecture.md)：离线准备、在线问答、信任边界和模块协作。
 - [测试方法与结果口径](docs/testing.md)：自动化检查、检索对照和真实模型人工评分。
-- [汇报 PPT 与讲稿](docs/presentation/README.md)：9页主讲与13页代码附录，视频由汇报者自行插入。
+- [汇报 PPT 与讲稿](docs/presentation/README.md)：9页主讲与17页代码附录，视频由汇报者自行插入。
 - [v0.6 优化策略](优化策略与验证_v0.6.md) 与 [修改记录](CHANGELOG.md)。
 
 ![程序实际窗口：本地检索，不是模型回答](docs/assets/app-offline.png)
 
 上图为程序实际离线检索窗口。真实问答需要用户本地配置Key，不把截图当作模型质量证明。
 
-当前版本：0.6 问答优化版。新增不同措辞的开发诊断题、话题切换与连续追问改进、信息不足时的本地定向追问，以及有限的强断言检查。检索区分原问题词和扩展词的权重，避免普通术语扩展淹没用户原意。简单操作要求短答，故障排查先给可验证检查，不堆叠无关教程。详见 `优化策略与验证_v0.6.md`。
+当前版本：0.7 工程化版。新增接口契约、查询策略注入、严格配置和索引校验、用户缓存复用、原子写入、请求诊断编号，以及统一版本的发布验证流程。详细能力与边界见[工程化说明](docs/engineering.md)。
 
 沿用0.5的具体插件名称资料检查：全库没有该名称资料时直接说明无法确认，不调用API套用通用安装步骤；已有资料时优先提供对应片段。名称识别和主题识别均为启发式规则；引用与强断言检查不等于逐句事实验证，不能宣称完全消除幻觉。
 
@@ -26,7 +28,7 @@ Python + PySide6 的 Windows 11 x64 课程项目。采用本地文本索引检�
 
 本仓库提供源码、手册、测试和打包配置。按下文「打包」生成 EXE 后，可使用以下步骤。
 
-1. 双击 `release/NotepadManualAssistant_v0.6.exe`。程序不要求安装 Python 或 Notepad++。如旧版正在运行，关闭旧版后再打开此版本，窗口标题包含“0.6”。
+1. 双击 `release/NotepadManualAssistant_v0.7.exe`。程序不要求安装 Python 或 Notepad++。如旧版正在运行，关闭旧版后再打开此版本，窗口标题包含“0.7”。
 2. 不填 Key 也可以勾选“仅检索文档”，提问后查看右侧片段。此模式不是 AI 回答，不保留追问上下文。
 3. 打开“API 设置”，填写你自己的 Key，核对模型名和服务地址。默认地址为 DeepSeek 官方 API；模型名可修改。
 4. 点击“测试连接”。硅基流动接口认证通过后，取消“仅检索文档”，发送简单问题验证生成。其他平台测试可能产生生成用量；问答按平台当前规则计费。
@@ -42,7 +44,7 @@ Key 只保存在内存，退出后需要重新填写。问题、近期对话和�
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m pip install -r requirements-lock.txt
 .venv\Scripts\python app.py
 ```
 
@@ -81,7 +83,7 @@ python -m venv .venv
 .venv\Scripts\python scripts/evaluate_quality.py
 ```
 
-依次执行自动化检查、原20题检索回归和新增40场景开发诊断。新增题集包含24道检索题、8个上下文场景和8个边界场景，结果输出到 `reports/quality_current.json`。74项自动化检查和离线诊断均不调用真实API。检索测试不等于模型正确性测试。当前版本结果见 `优化策略与验证_v0.6.md`；`reports/测试报告.md` 保留为历史记录。
+依次执行自动化检查、原20题检索回归和新增40场景开发诊断。新增题集包含24道检索题、8个上下文场景和8个边界场景，结果输出到 `reports/quality_current.json`。92项自动化检查和离线诊断均不调用真实API。检索测试不等于模型正确性测试。当前工程结果见 `docs/engineering.md`，检索优化历史见 `优化策略与验证_v0.6.md`；`reports/测试报告.md` 保留为历史记录。
 
 真实 API 验收可使用界面逐题测试，或运行下列脚本。脚本会明确提示费用，并通过隐藏输入接收 Key，不保存 Key；输出结果需人工核查。
 
@@ -92,7 +94,7 @@ python -m venv .venv
 ## 打包
 
 ```powershell
-.venv\Scripts\python -m PyInstaller packaging/assistant.spec --distpath release --workpath build --noconfirm
+.venv\Scripts\python scripts/build_release.py
 ```
 
 在 Windows x64 上构建 Windows x64 发布包。EXE 内含运行时与文档，首次启动需解压到临时目录。未签名版本可能显示系统信誉提示；本项目不包含代码签名。

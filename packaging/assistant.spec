@@ -1,6 +1,10 @@
 from pathlib import Path
 import os
+import ast
 root = Path(SPECPATH).parent
+version_tree=ast.parse((root/'npp_assistant'/'__init__.py').read_text('utf-8'))
+version=next(ast.literal_eval(node.value) for node in version_tree.body
+             if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='__version__' for t in node.targets))
 analysis = Analysis([str(root/'app.py')], pathex=[str(root)],
     binaries=[], datas=[(str(root/'resources'),'resources'),(str(root/'third_party_licenses'),'third_party_licenses')],
     hiddenimports=[], hookspath=[], hooksconfig={}, runtime_hooks=[],
@@ -13,5 +17,5 @@ analysis.binaries = [entry for entry in analysis.binaries
     if Path(entry[0]).name.lower() not in ('icuuc.dll','icudt78.dll')]
 pyz = PYZ(analysis.pure)
 exe = EXE(pyz, analysis.scripts, analysis.binaries, analysis.datas, [],
-    name='NotepadManualAssistant_v0.6', debug=False, bootloader_ignore_signals=False,
+    name=f'NotepadManualAssistant_v{version}', debug=False, bootloader_ignore_signals=False,
     strip=False, upx=False, console=bool(os.environ.get('NPP_BUILD_CONSOLE')), disable_windowed_traceback=False)

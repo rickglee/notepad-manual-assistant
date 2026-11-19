@@ -15,7 +15,8 @@ from .retrieval import Retriever
 from .conversation import Conversation
 from .llm import ModelClient
 from .qa import Assistant, Answer
-from .diagnostics import AppError, logger
+from .diagnostics import AppError, logger, operation, log_event
+from . import __version__
 
 class SafeBrowser(QTextBrowser):
     def __init__(self):
@@ -77,18 +78,20 @@ class Job(QThread):
         self.action=action
 
     def run(self):
-        try:
-            self.result.emit(self.action(self.state.emit))
-        except AppError as exc:
-            self.error.emit(str(exc))
-        except Exception as exc:
-            logger().info('unexpected error type=%s',type(exc).__name__)
-            self.error.emit('处理失败，请检查知识库、配置和诊断日志后重试。')
+        with operation('job') as request_id:
+            try:
+                self.result.emit(self.action(self.state.emit))
+            except AppError as exc:
+                log_event('job.failed',error_code=exc.code)
+                self.error.emit(f'{exc}\n诊断编号：{request_id}')
+            except Exception as exc:
+                log_event('job.failed',error_type=type(exc).__name__)
+                self.error.emit(f'处理失败，请检查知识库、配置和诊断日志后重试。\n诊断编号：{request_id}')
 
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle('Notepad++ 手册助手 · 0.6 问答优化版')
+        self.setWindowTitle(f'Notepad++ 手册助手 · {__version__} 工程化版')
         self.resize(1160,800)
         self.setMinimumSize(850,620)
         self.settings=Settings.load()

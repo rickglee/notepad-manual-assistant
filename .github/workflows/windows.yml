@@ -29,7 +29,7 @@ jobs:
           architecture: x64
           cache: pip
       - name: Install pinned dependencies
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements-lock.txt
       - name: Run automated checks
         run: python scripts/run_tests.py
       - name: Run original retrieval regression
@@ -48,28 +48,20 @@ jobs:
             reports/quality_ci.json
           if-no-files-found: error
           retention-days: 14
-      - name: Build executable on explicit manual request
+      - name: Build and verify Windows release on manual request
         if: github.event_name == 'workflow_dispatch' && inputs.build_exe
-        run: python -m PyInstaller packaging/assistant.spec --distpath release --workpath build --noconfirm
-      - name: Verify packaged runtime without API
-        if: github.event_name == 'workflow_dispatch' && inputs.build_exe
-        shell: pwsh
-        run: |
-          $process = Start-Process -FilePath '.\release\NotepadManualAssistant_v0.6.exe' -ArgumentList '--self-test','release/runtime-check' -Wait -PassThru -WindowStyle Hidden
-          if ($process.ExitCode -ne 0) { throw 'Packaged runtime self-test failed.' }
-          $result = Get-Content -Raw -LiteralPath 'release/runtime-check/runtime-check.json' | ConvertFrom-Json
-          if (-not ($result.passed -and $result.frozen)) { throw 'Runtime evidence did not pass.' }
-      - name: Upload Windows application and notices
+        run: python scripts/build_release.py
+      - name: Upload Windows application and manifest
         if: github.event_name == 'workflow_dispatch' && inputs.build_exe
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: NotepadManualAssistant-v0.6-Windows-x64
+          name: NotepadManualAssistant-Windows-x64
           path: |
-            release/NotepadManualAssistant_v0.6.exe
-            release/runtime-check/
+            release/NotepadManualAssistant_*.exe
+            release/manifest_*.json
+            reports/release-manifest_*.json
             THIRD_PARTY_NOTICES.md
             third_party_licenses/
             resources/MANUAL-LICENSE.txt
           if-no-files-found: error
           retention-days: 14
-
