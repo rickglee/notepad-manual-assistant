@@ -9,7 +9,7 @@ from npp_assistant.knowledge import build_index, fingerprint, load_knowledge
 from npp_assistant.retrieval import Retriever
 from npp_assistant.conversation import Conversation
 from npp_assistant.llm import ModelClient
-from npp_assistant.qa import Assistant, valid_citations
+from npp_assistant.qa import Assistant, REVIEW_INSUFFICIENT, valid_citations
 from npp_assistant.diagnostics import AppError
 
 class CoreTests(unittest.TestCase):
@@ -52,6 +52,9 @@ class CoreTests(unittest.TestCase):
         c=Conversation()
         c.commit('如何安装插件？','使用插件管理器。')
         self.assertIn('插件',c.retrieval_query('那安装失败怎么办？'))
+        self.assertIn('插件',c.retrieval_query('安装按钮灰了'))
+        c.commit('安装按钮灰了','检查是否勾选插件。')
+        self.assertEqual(c.retrieval_query('那怎么把文件转成UTF-8？'),'那怎么把文件转成UTF-8？')
         self.assertEqual(c.retrieval_query('怎么转换编码？'),'怎么转换编码？')
         self.assertEqual(Conversation().history(),[])
 
@@ -241,8 +244,16 @@ class CoreTests(unittest.TestCase):
 
     def test_key_and_config_validation(self):
         with self.assertRaises(AppError):self.client(lambda r:None,key='').chat([])
-        for url in ['http://example.com','https://user:secret@example.com','https://example.com?secret=x']:
+        for url in ['http://example.com','https://user:secret@example.com','https://example.com?secret=x',
+                    'https://:443/v1','https://@example.com']:
             with self.assertRaises(ValueError):Settings(base_url=url).validate()
+
+    def test_probe_declined_response_with_text_is_unverified(self):
+        choice={'message':{'content':'Request declined','refusal':'declined'},'finish_reason':'stop'}
+        client=self.client(lambda request:httpx.Response(200,json={'choices':[choice]}))
+        result=client.probe()
+        self.assertFalse(result.verified)
+        self.assertIn('拒绝',result.text)
 
     def test_config_corruption_and_no_secret_persistence(self):
         with tempfile.TemporaryDirectory() as tmp, patch('npp_assistant.config.DATA_DIR',Path(tmp)):
@@ -297,6 +308,39 @@ class CoreTests(unittest.TestCase):
         class Fake:
             def chat(self,messages):return '虚构 [C99999]'
         with self.assertRaises(AppError):Assistant(self.retriever).ask('怎么安装插件',Conversation(),Fake())
+
+    def test_valid_citation_draft_still_goes_through_model_review(self):
+        question = '怎么安装插件'
+        source = self.retriever.search(question)[0]['chunk']
+        draft = f"在 File 菜单安装插件。[{source['id']}]"
+        final = f"在 Plugins 菜单打开 Plugins Admin。[{source['id']}]"
+        assistant = Assistant(self.retriever)
+        statuses = []
+
+        with patch('npp_assistant.llm.ModelClient.chat', side_effect=[draft, final]) as chat:
+            answer = assistant.ask(question, Conversation(), ModelClient(Settings(), 'test-key'), statuses.append)
+
+        self.assertEqual(chat.call_count, 2)
+        initial_request = chat.call_args_list[0].args[0]
+        review_request = chat.call_args_list[1].args[0]
+        self.assertIn(source['text'], initial_request[-1]['content'])
+        self.assertEqual(review_request[-3], initial_request[-1])
+        self.assertEqual(review_request[-2], {'role': 'assistant', 'content': draft})
+        self.assertIn('该片段实际支持所引用的结论', review_request[0]['content'])
+        self.assertIn('正在自查回答和引用…', statuses)
+        self.assertEqual(answer.text, final)
+        self.assertEqual(answer.generation_calls, 2)
+
+    def test_review_can_report_insufficient_evidence(self):
+        identifier = self.retriever.search('怎么安装插件')[0]['chunk']['id']
+        model = ModelClient(Settings(), 'test-key')
+        with patch.object(model, 'chat', side_effect=[f'初稿 [{identifier}]', REVIEW_INSUFFICIENT]) as chat:
+            answer = Assistant(self.retriever).ask('怎么安装插件', Conversation(), model)
+        self.assertEqual(chat.call_count, 2)
+        self.assertEqual(answer.kind, 'insufficient')
+        self.assertEqual(answer.generation_calls, 2)
+        self.assertIn('不足以确认答案', answer.text)
+        self.assertTrue(answer.sources)
 
     def test_input_limits(self):
         for question in ['', 'x'*3001]:

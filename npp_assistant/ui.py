@@ -10,6 +10,8 @@ from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBo
     QPushButton,QTextBrowser,QPlainTextEdit,QSplitter,QListWidget,QLineEdit,QDialog,QFormLayout,
     QSpinBox,QDialogButtonBox,QMessageBox,QCheckBox)
 from .config import Settings, ROOT
+from .credentials import normalize_key
+from .demo_profile import DemoProfile, PROFILE_NAME, profile_path
 from .knowledge import load_knowledge
 from .retrieval import Retriever
 from .conversation import Conversation
@@ -29,12 +31,15 @@ class SafeBrowser(QTextBrowser):
         return None
 
 class SettingsDialog(QDialog):
-    def __init__(self, settings, key, parent=None):
+    def __init__(self, settings, key, parent=None, *, remembered=False, using_demo=False):
         super().__init__(parent)
+        self.original_url = settings.base_url.rstrip('/')
+        self.original_key = key
+        self.using_demo = using_demo
         self.setWindowTitle('API 设置')
-        self.resize(520,340)
+        self.resize(560,380)
         layout=QVBoxLayout(self)
-        note=QLabel('Key 仅保留在本次运行内。提问时，问题、近期对话和相关文档会发送给下方服务商。')
+        note=QLabel('提问时，问题、近期对话和相关文档会发送给下方服务商。请确认服务地址。')
         note.setWordWrap(True)
         layout.addWidget(note)
         form=QFormLayout()
@@ -45,24 +50,72 @@ class SettingsDialog(QDialog):
         self.timeout=QSpinBox()
         self.timeout.setRange(5,180)
         self.timeout.setValue(settings.timeout)
+        self.remember=QCheckBox('记住 API Key（Windows 当前用户加密）')
+        self.remember.setEnabled(sys.platform=='win32' and not using_demo)
+        self.remember.setChecked(remembered)
         form.addRow('API Key',self.key)
         form.addRow('HTTPS 服务地址',self.base)
         form.addRow('模型名称',self.model)
         form.addRow('超时（秒）',self.timeout)
+        form.addRow(self.remember)
         layout.addLayout(form)
         hint=QLabel('模型名请按服务商当前可用列表填写。硅基流动测试仅查询模型列表；其他平台测试会发送短生成请求，可能产生费用。')
         hint.setWordWrap(True)
         layout.addWidget(hint)
+        if using_demo:
+            demo_hint=QLabel('保存只应用到当前会话。要更新下次启动时的演示设置，请重新导出。')
+            demo_hint.setWordWrap(True)
+            layout.addWidget(demo_hint)
         buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Save|QDialogButtonBox.StandardButton.Cancel)
+        export=buttons.addButton('导出演示配置…',QDialogButtonBox.ButtonRole.ActionRole)
+        export.clicked.connect(self.export_demo_profile)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
+    def current_credentials(self):
+        settings=Settings(self.base.text().strip().rstrip('/'),self.model.text().strip(),self.timeout.value())
+        settings.validate()
+        key=normalize_key(self.key.text())
+        if key and key==self.original_key and settings.base_url!=self.original_url:
+            self.key.clear()
+            self.remember.setChecked(False)
+            raise ValueError('服务地址已更改，请填写新服务对应的 API Key。')
+        return settings,key
+
+    def export_demo_profile(self):
+        try:
+            profile=DemoProfile(*self.current_credentials())
+            target=profile_path()
+            if QMessageBox.question(
+                self,'导出演示配置',
+                f'程序将在 EXE 同目录写入 {PROFILE_NAME}，并覆盖同名文件。\n\n'
+                '配置文件以明文保存 API Key。拿到该文件的人可以读取密钥并使用你的账户额度。'
+                '请只将它拷到你控制的电脑或 U 盘。确定导出吗？',
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            ) != QMessageBox.StandardButton.Yes:
+                return
+            profile.export(target)
+        except ValueError as exc:
+            QMessageBox.warning(self,'导出失败',str(exc))
+            return
+        except OSError:
+            QMessageBox.warning(self,'导出失败','无法写入程序目录。请先把演示包完整解压到可写的文件夹。')
+            return
+        QMessageBox.information(
+            self,'演示配置已导出',
+            f'{PROFILE_NAME} 已保存在程序同目录。请把 PPT、EXE 和该配置文件一起复制。'
+            '启动后的状态栏会显示「已载入演示配置」。',
+        )
+
     def accept(self):
         try:
-            self.value=Settings(self.base.text().strip().rstrip('/'),self.model.text().strip(),self.timeout.value())
-            self.value.validate()
-            self.value.save()
+            self.value,key=self.current_credentials()
+            self.saved_key=bool(key and self.remember.isEnabled() and self.remember.isChecked())
+            if not self.using_demo:
+                self.value.save(remember_key=key if self.saved_key else None)
+            self.session_key=key
         except (ValueError,OSError) as exc:
             QMessageBox.warning(self,'设置未保存',str(exc))
             return
@@ -94,8 +147,19 @@ class Window(QMainWindow):
         self.setWindowTitle(f'Notepad++ 手册助手 · {__version__} 工程化版')
         self.resize(1160,800)
         self.setMinimumSize(850,620)
-        self.settings=Settings.load()
-        self.key=''
+        self.demo_error=''
+        try:
+            demo=DemoProfile.load(profile_path())
+        except ValueError as exc:
+            self.demo_error=str(exc)
+            demo=None
+        self.using_demo=demo is not None
+        if demo:
+            self.settings,self.key=demo.settings,demo.api_key
+        else:
+            self.settings=Settings.load()
+            self.key='' if self.demo_error else self.settings.load_remembered_key()
+        self.key_remembered=bool(self.key) and not self.using_demo
         self.conversation=Conversation()
         self.session=uuid.uuid4().hex
         self.job=None
@@ -120,7 +184,7 @@ class Window(QMainWindow):
         layout=QVBoxLayout(central)
         layout.setContentsMargins(24,20,24,18)
         header=QHBoxLayout()
-        brand=QLabel('N++  /  手册助手')
+        brand=QLabel('Notepad ++  /  手册助手')
         brand.setObjectName('brand')
         header.addWidget(brand)
         header.addStretch()
@@ -176,7 +240,11 @@ class Window(QMainWindow):
         split.addWidget(right)
         split.setSizes([740,370])
         layout.addWidget(split,1)
-        self.status=QLabel(self.knowledge_error or f"就绪 · 已加载 {len(self.knowledge['chunks'])} 个知识片段 · Key 尚未配置")
+        key_status=self.demo_error or (
+            '已载入演示配置' if self.using_demo else
+            '已加载本机保存的 Key' if self.key_remembered else 'Key 尚未配置'
+        )
+        self.status=QLabel(self.knowledge_error or f"就绪 · 已加载 {len(self.knowledge['chunks'])} 个知识片段 · {key_status}")
         self.status.setWordWrap(True)
         self.status.setObjectName('muted')
         layout.addWidget(self.status)
@@ -194,18 +262,31 @@ class Window(QMainWindow):
 
     def render(self):
         if not self.transcript:
-            self.chat.setMarkdown('## 你好，今天想了解哪个功能？\n\n可以问我文件编码、查找替换、快捷键或插件安装。\n\n回答会参考本地手册，并提供来源供你核对。\n\n**首次使用**：打开 API 设置填写 Key；也可以勾选“仅检索文档”，先体验本地搜索。')
+            welcome='**演示模式已就绪**。可以直接提问。' if self.using_demo and self.key else (
+                '打开 API 设置配置 Key。也可以勾选“仅检索文档”先体验本地搜索。'
+            )
+            self.chat.setMarkdown('## 你好，今天想了解哪个功能？\n\n可以问我文件编码、查找替换、快捷键或插件安装。\n\n回答会参考本地手册，并提供来源供你核对。\n\n'+welcome)
         else:
             content='\n\n---\n\n'.join('### '+role+'\n\n'+html.escape(text) for role,text in self.transcript)
             self.chat.setMarkdown(content)
             self.chat.verticalScrollBar().setValue(self.chat.verticalScrollBar().maximum())
 
     def configure(self):
-        dialog=SettingsDialog(self.settings,self.key,self)
+        dialog=SettingsDialog(self.settings,self.key,self,remembered=self.key_remembered,using_demo=self.using_demo)
         if dialog.exec():
             self.settings=dialog.value
-            self.key=dialog.key.text().strip()
-            self.status.setText('API 配置已更新；Key 仅在本次运行有效。')
+            self.key=dialog.session_key
+            self.key_remembered=dialog.saved_key
+            if self.using_demo:
+                self.status.setText('当前会话已应用新设置。下次启动仍会读取演示配置。')
+                self.render()
+                return
+            if self.key_remembered:
+                self.status.setText('API 配置和 Key 已为当前 Windows 用户保存。')
+            elif self.key:
+                self.status.setText('API 配置已保存，Key 仅在本次运行有效。')
+            else:
+                self.status.setText('API 配置已保存，已清除保存的 Key。')
 
     def new_chat(self):
         self.session=uuid.uuid4().hex
@@ -283,7 +364,8 @@ class Window(QMainWindow):
     def send(self):
         if self.job:
             return
-        question=self.input.toPlainText().strip()
+        submitted_text=self.input.toPlainText()
+        question=submitted_text.strip()
         if not question or len(question)>3000:
             self.status.setText('请输入 1～3000 个字符的问题。')
             return
@@ -304,11 +386,13 @@ class Window(QMainWindow):
             self.transcript.append(('文档检索' if preview else '手册助手',answer.text))
             self.set_sources(answer.sources)
             self.render()
-            self.input.clear()
+            if self.input.toPlainText()==submitted_text:
+                self.input.clear()
             if not preview:
                 conversation.commit(question,answer.text)
             local_status={'clarification':'需要补充信息 · 本轮未调用 API。',
-                          'insufficient':'资料不足 · 本轮未调用 API。',
+                          'insufficient':('资料不足 · 已完成模型自查。' if answer.generation_calls
+                                          else '资料不足 · 本轮未调用 API。'),
                           'outside':'范围提示 · 本轮未调用 API。'}
             self.status.setText('仅展示检索片段，未调用 API。' if preview else
                                 local_status.get(answer.kind,'回答完成 · 请结合右侧来源核对操作。'))
@@ -405,9 +489,12 @@ class Window(QMainWindow):
 def create_application():
     app=QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName('Notepad++ 手册助手')
+    app.styleHints().setColorScheme(Qt.ColorScheme.Light)
     app.setFont(QFont('Microsoft YaHei UI',10))
     app.setStyleSheet('''
     QMainWindow { background:#f3f6f7; }
+    QDialog { background:#ffffff; }
+    QSplitter::handle { background:#ffffff; }
     QLabel { color:#243542; }
     QLabel#brand { font-size:25px; font-weight:700; color:#123f38; padding:4px 0; }
     QLabel#muted { color:#60717a; padding:4px 0; }

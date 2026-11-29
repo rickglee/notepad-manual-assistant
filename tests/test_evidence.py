@@ -61,12 +61,13 @@ class EvidenceTests(unittest.TestCase):
             def chat(fake,messages):
                 fake.calls+=1
                 self.assertIn('通用安装流程不能证明',messages[0]['content'])
-                self.assertIn('NppExec',messages[-1]['content'])
-                identifier=re.search(r'\[(C\d+)\]',messages[-1]['content']).group(1)
+                evidence_message=next(m for m in messages if '【本轮参考文档' in m['content'])
+                self.assertIn('NppExec',evidence_message['content'])
+                identifier=re.search(r'\[(C\d+)\]',evidence_message['content']).group(1)
                 return f'文档提及 NppExec；具体功能和安装条件以该片段说明为准。[{identifier}]'
         fake=Fake()
         result=self.assistant.ask('NppExec 插件有哪些说明？',Conversation(),fake)
-        self.assertEqual(fake.calls,1)
+        self.assertEqual(fake.calls,2)
         self.assertTrue(any(mentions(c,'NppExec') for c in result.sources))
 
     def test_topic_switch_does_not_carry_unknown_plugin(self):

@@ -112,7 +112,7 @@ class EngineeringTests(unittest.TestCase):
         class Model:
             def chat(model,messages):return '依据文档执行。[C0001]'
         answer=Assistant(Search(),QueryPolicy(top_k=1)).ask('如何打开文件？',Conversation(),Model())
-        self.assertEqual(answer.generation_calls,1)
+        self.assertEqual(answer.generation_calls,2)
         self.assertRegex(answer.request_id,r'^[0-9a-f]{12}$')
         self.assertGreaterEqual(answer.elapsed_ms,0)
 

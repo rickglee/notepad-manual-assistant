@@ -30,6 +30,34 @@ class QualityTests(unittest.TestCase):
         self.assertNotIn('插件',query)
         self.assertNotIn('插件步骤',str(c.history('还是乱码怎么办？')))
 
+    def test_followup_can_resume_older_topic_without_interleaved_history(self):
+        conversation = Conversation()
+        plugin_question = 'NppExec 插件怎么安装？'
+        plugin_followup = '那安装失败怎么办？'
+        encoding_question = '怎么把文件转成 UTF-8？'
+        conversation.commit(plugin_question, '打开 Plugins Admin。')
+        conversation.commit(plugin_followup, '请记录报错。')
+        conversation.commit(encoding_question, '选择转为 UTF-8。')
+        conversation.commit('怎么进入全屏？', '按 F11。')
+        question = '刚才那个插件的安装按钮灰了怎么办？'
+        self.assertEqual(conversation.retrieval_query(question), f'{plugin_question} {plugin_followup} {question}')
+        self.assertEqual([message['content'] for message in conversation.history(question)],
+                         [plugin_question, '打开 Plugins Admin。', plugin_followup, '请记录报错。'])
+        self.assertEqual(conversation.history('怎么卸载插件？'), [])
+
+    def test_resumed_topic_becomes_active_for_the_next_followup(self):
+        conversation = Conversation()
+        plugin_question = 'NppExec 插件怎么安装？'
+        encoding_question = '怎么把文件转成 UTF-8？'
+        resume_plugin = '回到插件问题，安装按钮灰了怎么办？'
+        conversation.commit(plugin_question, '打开 Plugins Admin。')
+        conversation.commit(encoding_question, '选择转为 UTF-8。')
+        conversation.commit(resume_plugin, '先检查复选框。')
+        self.assertEqual(conversation.context_questions('那它的快捷键呢？'), [plugin_question, resume_plugin])
+        self.assertEqual([message['content'] for message in conversation.history('还是点不了')],
+                         [plugin_question, '打开 Plugins Admin。', resume_plugin, '先检查复选框。'])
+        self.assertEqual(conversation.context_questions('回到编码问题，保存时要选哪种？'), [encoding_question])
+
     def test_repeated_failure_keeps_context_and_asks_conditions(self):
         c=Conversation()
         c.commit('怎样安装插件？','步骤')
@@ -99,7 +127,7 @@ class QualityTests(unittest.TestCase):
         for text in ('不能保证恢复。[C0001]','这不是唯一原因。[C0001]','不要认定这是最常见原因。[C0001]'):
             self.assertEqual(answer_issues(text,[dict(id='C0001')]),[],text)
 
-    def test_overclaim_repair_uses_single_shared_budget(self):
+    def test_overclaim_is_corrected_in_the_single_review(self):
         class Fake:
             def __init__(self):self.calls=0
             def chat(fake,messages):
@@ -127,8 +155,9 @@ class QualityTests(unittest.TestCase):
         class Fake:
             def chat(fake,messages):
                 self.assertNotIn('旧的插件结论',str(messages))
-                self.assertIn('300字',messages[-1]['content'])
-                identifier=re.search(r'\[(C\d+)\]',messages[-1]['content']).group(1)
+                evidence_message=next(m for m in messages if '【本轮参考文档' in m['content'])
+                self.assertIn('300字',evidence_message['content'])
+                identifier=re.search(r'\[(C\d+)\]',evidence_message['content']).group(1)
                 return f'编码操作说明。[{identifier}]'
         self.assistant.ask('怎么转换成UTF-8？',c,Fake())
 

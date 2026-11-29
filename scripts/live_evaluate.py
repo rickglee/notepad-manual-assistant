@@ -16,7 +16,7 @@ from npp_assistant.llm import ModelClient
 from npp_assistant.diagnostics import AppError
 
 def main():
-    print('将运行 30 道单轮及 5 组多轮测试（最多每轮可能修正一次引用），会产生 API 费用。')
+    print('将运行 30 道单轮及 5 组多轮测试。需要模型回答的每个问题会生成初稿并自查一次，会产生 API 费用。')
     if input('输入 RUN 开始：').strip()!='RUN':
         return
     settings=Settings.load()

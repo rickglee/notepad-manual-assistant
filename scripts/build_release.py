@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,8 @@ import tempfile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from npp_assistant import __version__
+from npp_assistant.config import Settings
+from npp_assistant.demo_profile import DemoProfile, PROFILE_NAME
 from npp_assistant.knowledge import load_knowledge
 from npp_assistant.storage import atomic_json
 
@@ -81,16 +84,23 @@ def main():
     executable=ROOT/'release'/f'NotepadManualAssistant_v{__version__}.exe'
     with tempfile.TemporaryDirectory(prefix='npp-release-') as temporary:
         sandbox=Path(temporary)
+        copied_executable=sandbox/'transferred'/executable.name
+        copied_executable.parent.mkdir()
+        shutil.copy2(executable,copied_executable)
+        DemoProfile(Settings('https://selftest.invalid/v1','offline-test-model'), 'offline-self-test-key').export(
+            copied_executable.with_name(PROFILE_NAME)
+        )
         runtime_env=env.copy()
         runtime_env['PATH']=str(Path(os.environ.get('SystemRoot','C:/Windows'))/'System32')
         runtime_env.pop('PYTHONPATH',None)
         runtime_env.pop('PYTHONHOME',None)
         runtime_env['LOCALAPPDATA']=str(sandbox/'profile')
-        result=subprocess.run([str(executable),'--self-test',str(sandbox/'result')],cwd=sandbox,
+        result=subprocess.run([str(copied_executable),'--self-test',str(sandbox/'result')],cwd=sandbox,
                               env=runtime_env,timeout=60,creationflags=subprocess.CREATE_NO_WINDOW)
         if result.returncode:raise SystemExit('EXE self-test failed')
         runtime=json.loads((sandbox/'result/runtime-check.json').read_text('utf-8'))
-        if not runtime.get('passed') or not runtime.get('frozen') or runtime.get('version')!=__version__:
+        if (not runtime.get('passed') or not runtime.get('frozen') or
+                not runtime.get('portable_startup_pass') or runtime.get('version')!=__version__):
             raise SystemExit('EXE runtime evidence failed')
     source=hashlib.sha256()
     for path in sorted([*ROOT.glob('npp_assistant/*.py'),ROOT/'requirements-lock.txt',ROOT/'packaging/assistant.spec']):

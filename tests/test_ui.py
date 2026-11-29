@@ -1,9 +1,14 @@
 import time
 import unittest
+from pathlib import Path
+import tempfile
 from unittest.mock import patch
 from PySide6.QtTest import QTest
 from PySide6.QtCore import QCoreApplication,QEvent
-from npp_assistant.ui import create_application, Window
+from PySide6.QtWidgets import QMessageBox
+from npp_assistant.config import Settings
+from npp_assistant.demo_profile import PROFILE_NAME
+from npp_assistant.ui import create_application, SettingsDialog, Window
 from npp_assistant.qa import Answer
 from npp_assistant.diagnostics import AppError
 from npp_assistant.llm import ProbeResult
@@ -34,6 +39,47 @@ class UiTests(unittest.TestCase):
     def test_empty_input(self):
         self.window.send()
         self.assertIn('3000',self.window.status.text())
+
+    def test_draft_survives_previous_answer(self):
+        self.window.preview.setChecked(True)
+        self.window.input.setPlainText('如何安装插件？')
+        self.window.send()
+        self.window.input.setPlainText('如何转换文件编码？')
+        self.wait_job()
+        self.assertEqual(self.window.input.toPlainText(),'如何转换文件编码？')
+
+    def test_dialog_exports_only_after_confirmation_and_window_restores(self):
+        folder=Path(self.enterContext(tempfile.TemporaryDirectory()))
+        target=folder / PROFILE_NAME
+        self.enterContext(patch('npp_assistant.ui.profile_path', return_value=target))
+        self.enterContext(patch('npp_assistant.config.DATA_DIR', folder / 'fresh-user'))
+        settings=Settings('https://example.test/v1', 'demo-model')
+        dummy='offline-fake-demo-key'
+        dialog=SettingsDialog(settings,dummy,self.window)
+        with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.No):
+            dialog.export_demo_profile()
+        self.assertFalse(target.exists())
+        with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes), \
+                patch.object(QMessageBox,'information'):
+            dialog.export_demo_profile()
+        new_window=Window()
+        self.addCleanup(new_window.deleteLater)
+        self.assertTrue(new_window.using_demo)
+        self.assertEqual(new_window.settings,settings)
+        self.assertTrue(new_window.key == dummy)
+        self.assertIn('已载入演示配置',new_window.status.text())
+        self.assertFalse((folder / 'fresh-user' / 'settings.json').exists())
+
+    def test_saving_session_adjustments_does_not_persist_portable_credentials(self):
+        folder=Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch('npp_assistant.config.DATA_DIR', folder))
+        settings=Settings('https://example.test/v1', 'demo-model')
+        dummy='offline-fake-demo-key'
+        dialog=SettingsDialog(settings,dummy,self.window,using_demo=True)
+        self.assertFalse(dialog.remember.isEnabled())
+        dialog.accept()
+        self.assertTrue(dialog.session_key == dummy)
+        self.assertFalse((folder / 'settings.json').exists())
 
     def test_error_can_be_copied(self):
         message='连接失败（HTTP 402）\n平台错误码：30001\n平台原因（已脱敏）：Balance insufficient'

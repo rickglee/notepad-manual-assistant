@@ -2,7 +2,7 @@
 import re
 
 PATTERNS = {
-    'plugin':r'插件|扩展功能|\bplugins?\b|\binstall\b|管理窗口|复选框',
+    'plugin':r'插件|扩展功能|\bplugins?\b|\binstall\b|管理窗口|复选框|(?:安装|卸载)按钮',
     'encoding':r'乱码|编码|奇怪符号|\butf[- ]?8\b|\bbom\b|\bansi\b|\bencoding\b',
     'eol':r'换行符|行尾|行结束|\bcrlf\b|\blf\b|\beol\b',
     'wrap':r'自动换行|折行|随窗口|右边看不全|\bword wrap\b',
@@ -25,7 +25,7 @@ def detect_topics(text):
 
 
 def is_followup(text):
-    return bool(re.search(r'^(那|那么|这个|这两|这几|两者|它|刚才|为什么|还是|仍然|依然|如果|只|含|最后一行|勾上|勾选了|已经勾选|试过|没用|不行|还有|需要提供)|失败|灰色|不能点|没变化',text))
+    return bool(re.search(r'^(那|那么|这个|这两|这几|两者|它|刚才|回到|回过头|之前提到|前面提到|为什么|还是|仍然|依然|如果|只|含|最后一行|勾上|勾选了|已经勾选|试过|没用|不行|还有|需要提供)|失败|灰色|按钮(?:变)?灰了|不能点|没变化',text))
 
 
 def is_comparison(text):

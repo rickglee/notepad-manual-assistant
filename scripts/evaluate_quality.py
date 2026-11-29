@@ -39,7 +39,8 @@ def main():
         def chat(self,messages):
             self.calls+=1
             import re
-            found=re.search(r'\[(C\d+)\]',messages[-1]['content'])
+            evidence_message=next(m for m in messages if '【本轮参考文档' in m['content'])
+            found=re.search(r'\[(C\d+)\]',evidence_message['content'])
             return '模拟模型占位回答，不是实际质量结果。'+(f'[{found.group(1)}]' if found else '')
     assistant=Assistant(retriever)
     for case in cases['routing']:

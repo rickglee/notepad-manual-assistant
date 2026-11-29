@@ -120,29 +120,16 @@ return True
 
 职责：保存当前会话，组织检索上下文。输入：本轮问题和已接受的问答。输出：检索查询与有限模型历史。
 
-context_questions在已有用户消息中重建当前话题，普通追问保留话题锚点及最近追问，比较问题保留最近两个问题。retrieval_query组合这些问题与当前原问题。history(question)只选择当前需要的历史；总内存最多20条消息。成功且仍属于当前会话时才由UI提交，预览模式不提交。
+会话保留最近 20 条消息。普通追问沿用当前话题。用户带着追问线索明确提到旧话题时，程序按话题找回最近一组相关轮次。检索查询从这组轮次取起始问题和最近追问，再拼接本轮问题。比较问题使用最近两个问题。
 
-[npp_assistant/conversation.py:21–22](../npp_assistant/conversation.py#L21-L22)
+[查看检索查询组装](../npp_assistant/conversation.py)
 
 ```python
 def retrieval_query(self, question):
     return ' '.join(self.context_questions(question)+[question])
 ```
 
-[npp_assistant/conversation.py:25–32](../npp_assistant/conversation.py#L25-L32)
-
-```python
-messages=self.messages
-if question is not None:
-    selected=self.context_questions(question)
-    if not selected:
-        return []
-    start=next((i for i in range(len(messages)-1,-1,-1)
-                if messages[i]['role']=='user' and messages[i]['content']==selected[0]),len(messages))
-    messages=messages[start:]
-```
-
-追问保留起始问题与最近追问；独立新问题清除旧话题影响。请求历史最多 8 条、10000 字符。
+给模型的历史按选中的轮次提取，隔在中间的其他话题会留在本地记录里。请求历史预算为 8 条消息和 10,000 字符。只有已接受且仍属于当前会话的问答才会由界面提交。
 
 ## A7 具体插件的证据检查
 
@@ -187,21 +174,13 @@ def answer_issues(text, sources):
         issues.append('引用编号缺失或不属于本轮证据')
 ```
 
-[npp_assistant/qa.py:97–99](../npp_assistant/qa.py#L97-L99)
-
-```python
-remaining=answer_issues(text,sources)
-if remaining:
-    raise AppError('模型回答未通过检查：'+'；'.join(remaining)+'。请查看右侧检索资料，或重新提问。')
-```
-
-编号校验与强断言规则共用一次校正预算。通过检查不代表每句话都被证据支持。
+程序会把初检发现的问题交给自查模型，并用同一规则检查最终答复。引用编号和特定措辞由程序检查，结论与片段正文的语义对应由模型复核。[查看自查编排](../npp_assistant/qa.py#L95)
 
 ## A9 RAG 问答编排
 
 职责：协调上下文、证据和模型调用。输入：问题、Conversation、Retriever、ModelClient。输出：Answer：正文、候选来源、处理类型。
 
-Assistant.ask验证输入，生成检索查询，先执行本地追问和插件名称检查，再检索。普通结果最高分低于经验阈值2.5时提示资料不足。正文证据预算18000字符，完全重复内容去重。SYSTEM要求事实以本轮证据为准，历史仅用于语境；用户消息有明确文档边界。生成后检查引用和措辞，最多校正一次。Answer.kind区分正常回答、追问、资料不足和范围提示。 v0.7通过SearchPort、ModelPort和冻结QueryPolicy隔离适配层，便于替身测试；每次ask由operation生成或继承请求编号。
+Assistant.ask 验证输入、准备检索查询，再执行本地追问和插件名称检查。普通结果最高分低于 2.5 时提示资料不足。程序对证据正文去重，总预算为 18,000 字符。模型先生成一份初稿，随后收到本轮证据、初稿和程序初检结果，复核一次后输出最终答复或资料不足标记。Answer.kind 区分正常回答、追问、资料不足和范围提示。SearchPort、ModelPort 和 QueryPolicy 使问答编排可以用模拟数据和模型测试，每次 ask 会生成或继承请求编号。
 
 [npp_assistant/qa.py:35–40](../npp_assistant/qa.py#L35-L40)
 

@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from urllib.parse import urlparse
 import httpx
 from .diagnostics import AppError, log_event
+from .credentials import normalize_key
 
 @dataclass
 class ProbeResult:
@@ -16,7 +17,7 @@ class ModelClient:
         settings.validate()
         # Clipboard tools may attach a BOM or a zero-width space to either end.
         # Only trim boundary formatting; never rewrite characters inside a key.
-        key=re.sub(r'^[\s\u200b\ufeff\u2060]+|[\s\u200b\ufeff\u2060]+$','',key)
+        key=normalize_key(key)
         self.settings, self.key, self.transport = settings, key, transport
 
     def validate_key(self):
@@ -86,6 +87,8 @@ class ModelClient:
         response,data=client.request([dict(role='user',content='Reply OK only.')],max_tokens=256,retries=0)
         choice,message,text=client.parts(response,data)
         details=client.response_summary(response,data,choice,message)
+        if message.get('refusal') or choice.get('finish_reason')=='content_filter':
+            return ProbeResult('API 已响应，但服务商拒绝生成测试回答。\n'+details,False)
         if text and choice.get('finish_reason') not in ('length','content_filter'):
             return ProbeResult('连接成功，已收到模型回答正文。\n'+details,True)
         reason='本次短测试没有收到最终答案；不能据此认定余额不足或Key失效。'

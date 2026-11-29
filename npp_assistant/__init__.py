@@ -1,2 +1,2 @@
 """Notepad++ manual assistant."""
-__version__ = '0.7'
+__version__ = '0.9.5'

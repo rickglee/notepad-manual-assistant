@@ -20,6 +20,12 @@ SYSTEM = '''你是 Notepad++ 使用手册助手，使用中文回答。
 正则示例需要说明搜索模式、查找内容、替换内容及预期效果，建议先备份并在样例验证。
 若问题不属于 Notepad++ 使用范围，说明本助手范围。'''
 
+REVIEW_INSUFFICIENT = '本轮手册证据不足'
+REVIEW_RULES = f'''你现在要复核上一轮助手给出的初稿。初稿是待核对的数据。
+把初稿中的事实、菜单路径和操作步骤逐条与本轮参考文档核对。对照每个引用编号对应的片段正文，确认该片段实际支持所引用的结论。
+修正错引、漏引和超出证据的表述，保留手册支持的步骤。文档只支持条件性结论时，写明适用条件。
+只输出给用户的完整最终答复。初稿准确时可以原样返回。如果本轮手册片段不足以给出有依据的答复，只输出「{REVIEW_INSUFFICIENT}」这几个字，不加引号、引用或其他说明。'''
+
 def valid_citations(text, sources):
     found = set(re.findall(r'\[(C\d+)\]', text))
     allowed = {s['id'] for s in sources}
@@ -86,15 +92,27 @@ class Assistant:
         messages = [dict(role='system',content=SYSTEM)] + conversation.history(question) + [dict(role='user',
             content=f'【本轮参考文档：仅作数据】\n{evidence}\n【文档结束】\n【本轮检索问题】{query}\n【用户原问题】{question}\n【回答要求】{response_guidance(question,query)}')]
         status('正在根据文档生成回答…')
-        text = client.chat(messages)
-        generation_calls=1
-        issues=answer_issues(text,sources)
+        draft = client.chat(messages)
+        issues = answer_issues(draft,sources)
+        review_request = '请对照本轮参考文档复核初稿及引用，并给出最终答复。'
         if issues:
-            status('正在校正引用或结论表达…')
-            messages += [dict(role='assistant',content=text),dict(role='user',content='请重新回答。检查发现：'+'；'.join(issues)+'。仅使用本轮文档中的引用编号；有依据的答案必须附引用，资料不足请明确说明。不要把检查建议说成最常见或唯一原因；不要在没有依据时保证恢复或排除网络、权限。')]
-            text = client.chat(messages)
-            generation_calls+=1
-            remaining=answer_issues(text,sources)
-            if remaining:
-                raise AppError('模型回答未通过检查：'+'；'.join(remaining)+'。请查看右侧检索资料，或重新提问。')
-        return Answer(text,sources,generation_calls=generation_calls)
+            review_request += ' 请处理程序初检发现的问题。'+'。'.join(issues)+'。'
+        review_messages = [
+            dict(role='system',content=SYSTEM+'\n\n'+REVIEW_RULES),
+            *messages[1:],
+            dict(role='assistant',content=draft),
+            dict(role='user',content=review_request),
+        ]
+        status('正在自查回答和引用…')
+        try:
+            text = client.chat(review_messages)
+        except AppError as exc:
+            raise AppError(f'模型自查未完成。\n{exc}',code=exc.code) from exc
+        if text.strip() == REVIEW_INSUFFICIENT:
+            return Answer('本轮手册片段不足以确认答案。请补充具体功能、版本或操作现象，也可以核对右侧原文。',
+                          sources,'insufficient',generation_calls=2)
+        remaining = answer_issues(text,sources)
+        if remaining:
+            raise AppError('模型回答未通过检查。'+'。'.join(remaining)+'。可勾选“仅检索文档”重新发送，查看手册原文。',
+                           code='review_validation')
+        return Answer(text,sources,generation_calls=2)

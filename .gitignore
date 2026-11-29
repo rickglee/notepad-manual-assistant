@@ -11,6 +11,8 @@ release/
 /reports/live_results.json
 /reports/quality_current.json
 /settings.json
+NotepadManualAssistant.demo.json
+NotepadManualAssistant.demo.json.*.tmp
 
 /work/
 *.mp4
