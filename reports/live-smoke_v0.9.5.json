@@ -1,0 +1,40 @@
+{
+  "version": "0.9.5",
+  "provider": "DeepSeek",
+  "model": "deepseek-flash",
+  "scope": "Two real API smoke cases; expected answer and supporting manual citation were checked.",
+  "cases": [
+    {
+      "id": "LIVE-01",
+      "question": "在 Notepad++ 里安装插件，应打开哪个菜单项？请只答菜单路径。",
+      "expected": "Plugins > Plugins Admin（插件 > 插件管理）",
+      "required_citation": "C0025",
+      "answer": "Plugins > Plugins Admin（插件 > 插件管理）[C0025]",
+      "checks": {
+        "full_flow": true,
+        "expected_answer": true,
+        "supporting_citation": true
+      },
+      "verdict": "pass",
+      "calls": 2
+    },
+    {
+      "id": "LIVE-02",
+      "question": "Notepad++ 打开替换对话框的默认快捷键是什么？请只给快捷键。",
+      "expected": "Ctrl+H",
+      "required_citation": "C0022",
+      "answer": "Ctrl+H [C0022]",
+      "checks": {
+        "full_flow": true,
+        "expected_answer": true,
+        "supporting_citation": true
+      },
+      "verdict": "pass",
+      "calls": 2
+    }
+  ],
+  "passed": 2,
+  "cases_total": 2,
+  "generation_requests": 4,
+  "total_tokens": 4399
+}

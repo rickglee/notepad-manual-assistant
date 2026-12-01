@@ -1,0 +1,134 @@
+No broken requirements found.
+
+test_answer_and_citation_repair (test_core.CoreTests.test_answer_and_citation_repair) ... ok
+test_api_errors_and_empty (test_core.CoreTests.test_api_errors_and_empty) ... ok
+test_api_payload_and_success (test_core.CoreTests.test_api_payload_and_success) ... ok
+test_bad_citations_fail_closed (test_core.CoreTests.test_bad_citations_fail_closed) ... ok
+test_chat_reasoning_not_answer (test_core.CoreTests.test_chat_reasoning_not_answer) ... ok
+test_chat_truncated_answer_rejected (test_core.CoreTests.test_chat_truncated_answer_rejected) ... ok
+test_citations (test_core.CoreTests.test_citations) ... ok
+test_config_corruption_and_no_secret_persistence (test_core.CoreTests.test_config_corruption_and_no_secret_persistence) ... ok
+test_context_bounded (test_core.CoreTests.test_context_bounded) ... ok
+test_context_followup_and_topic_switch (test_core.CoreTests.test_context_followup_and_topic_switch) ... ok
+test_corrupt_index_rebuilds_in_cache (test_core.CoreTests.test_corrupt_index_rebuilds_in_cache) ... ok
+test_html_error_is_not_dumped (test_core.CoreTests.test_html_error_is_not_dumped) ... ok
+test_http200_business_error_explained (test_core.CoreTests.test_http200_business_error_explained) ... ok
+test_index_detects_changes_preserves_regex (test_core.CoreTests.test_index_detects_changes_preserves_regex) ... ok
+test_input_limits (test_core.CoreTests.test_input_limits) ... ok
+test_internal_key_whitespace_rejected_before_network (test_core.CoreTests.test_internal_key_whitespace_rejected_before_network) ... ok
+test_key_and_config_validation (test_core.CoreTests.test_key_and_config_validation) ... ok
+test_key_boundary_invisible_formatting_trimmed (test_core.CoreTests.test_key_boundary_invisible_formatting_trimmed) ... ok
+test_knowledge_has_provenance (test_core.CoreTests.test_knowledge_has_provenance) ... ok
+test_limited_retry (test_core.CoreTests.test_limited_retry) ... ok
+test_malformed_response_has_shape_not_body (test_core.CoreTests.test_malformed_response_has_shape_not_body) ... ok
+test_nested_provider_error (test_core.CoreTests.test_nested_provider_error) ... ok
+test_no_evidence_no_api (test_core.CoreTests.test_no_evidence_no_api) ... ok
+test_non_ascii_key_rejected_before_network (test_core.CoreTests.test_non_ascii_key_rejected_before_network) ... ok
+test_other_encoding_error_not_misreported_as_balance (test_core.CoreTests.test_other_encoding_error_not_misreported_as_balance) ... ok
+test_precomputed_index_matches_rebuilt_search (test_core.CoreTests.test_precomputed_index_matches_rebuilt_search) ... ok
+test_probe_declined_response_with_text_is_unverified (test_core.CoreTests.test_probe_declined_response_with_text_is_unverified) ... ok
+test_probe_reasoning_only_reports_reachable (test_core.CoreTests.test_probe_reasoning_only_reports_reachable) ... ok
+test_probe_success_requires_answer (test_core.CoreTests.test_probe_success_requires_answer) ... ok
+test_probe_uses_small_request_without_retry (test_core.CoreTests.test_probe_uses_small_request_without_retry) ... ok
+test_provider_error_preserves_reason_and_redacts_key (test_core.CoreTests.test_provider_error_preserves_reason_and_redacts_key) ... ok
+test_retrieval_recall (test_core.CoreTests.test_retrieval_recall) ... ok
+test_siliconflow_missing_model_not_silently_switched (test_core.CoreTests.test_siliconflow_missing_model_not_silently_switched) ... ok
+test_siliconflow_probe_does_not_generate_tokens (test_core.CoreTests.test_siliconflow_probe_does_not_generate_tokens) ... ok
+test_siliconflow_probe_explains_auth_error (test_core.CoreTests.test_siliconflow_probe_explains_auth_error) ... ok
+test_text_blocks_supported (test_core.CoreTests.test_text_blocks_supported) ... ok
+test_timeout_does_not_retry (test_core.CoreTests.test_timeout_does_not_retry) ... ok
+test_clipboard_key_normalization (test_credentials.CredentialTests.test_clipboard_key_normalization) ... ok
+test_edited_endpoint_or_corrupt_blob_does_not_restore_key (test_credentials.CredentialTests.test_edited_endpoint_or_corrupt_blob_does_not_restore_key) ... ok
+test_opt_in_restores_key_and_keeps_it_out_of_plaintext (test_credentials.CredentialTests.test_opt_in_restores_key_and_keeps_it_out_of_plaintext) ... ok
+test_protection_failure_leaves_existing_profile_intact (test_credentials.CredentialTests.test_protection_failure_leaves_existing_profile_intact) ... ok
+test_unchecking_remember_removes_persisted_key (test_credentials.CredentialTests.test_unchecking_remember_removes_persisted_key) ... ok
+test_exported_credentials_load_after_transfer (test_demo_profile.DemoProfileTests.test_exported_credentials_load_after_transfer) ... ok
+test_invalid_key_cannot_overwrite_profile (test_demo_profile.DemoProfileTests.test_invalid_key_cannot_overwrite_profile) ... ok
+test_invalid_profiles_return_generic_error (test_demo_profile.DemoProfileTests.test_invalid_profiles_return_generic_error) ... ok
+test_missing_profile_allows_normal_startup (test_demo_profile.DemoProfileTests.test_missing_profile_allows_normal_startup) ... ok
+test_application_accepts_ports_without_qt_or_http_client (test_engineering.EngineeringTests.test_application_accepts_ports_without_qt_or_http_client) ... ok
+test_atomic_failure_preserves_previous_file (test_engineering.EngineeringTests.test_atomic_failure_preserves_previous_file) ... ok
+test_atomic_invalid_json_cleans_temporary_file (test_engineering.EngineeringTests.test_atomic_invalid_json_cleans_temporary_file) ... ok
+test_concurrent_writes_publish_complete_json (test_engineering.EngineeringTests.test_concurrent_writes_publish_complete_json) ... ok
+test_configuration_and_budget_are_frozen (test_engineering.EngineeringTests.test_configuration_and_budget_are_frozen) ... ok
+test_error_log_records_code_without_exception_content (test_engineering.EngineeringTests.test_error_log_records_code_without_exception_content) ... ok
+test_index_rejects_duplicate_ids_and_nonfinite_statistics (test_engineering.EngineeringTests.test_index_rejects_duplicate_ids_and_nonfinite_statistics) ... ok
+test_local_decisions_have_request_id_but_no_generation (test_engineering.EngineeringTests.test_local_decisions_have_request_id_but_no_generation) ... ok
+test_log_directory_failure_does_not_break_local_answer (test_engineering.EngineeringTests.test_log_directory_failure_does_not_break_local_answer) ... ok
+test_log_fields_reject_content_and_keys (test_engineering.EngineeringTests.test_log_fields_reject_content_and_keys) ... ok
+test_network_error_has_machine_readable_code (test_engineering.EngineeringTests.test_network_error_has_machine_readable_code) ... ok
+test_query_policy_limits_input_and_evidence (test_engineering.EngineeringTests.test_query_policy_limits_input_and_evidence) ... ok
+test_release_manifest_rejects_corrupted_binary (test_engineering.EngineeringTests.test_release_manifest_rejects_corrupted_binary) ... ok
+test_release_manifest_rejects_unsafe_paths_and_schema (test_engineering.EngineeringTests.test_release_manifest_rejects_unsafe_paths_and_schema) ... ok
+test_settings_bad_types_fall_back (test_engineering.EngineeringTests.test_settings_bad_types_fall_back) ... ok
+test_settings_reject_bad_port_and_whitespace (test_engineering.EngineeringTests.test_settings_reject_bad_port_and_whitespace) ... ok
+test_trace_context_does_not_leak_between_threads (test_engineering.EngineeringTests.test_trace_context_does_not_leak_between_threads) ... ok
+test_user_cache_is_reused_after_rebuild (test_engineering.EngineeringTests.test_user_cache_is_reused_after_rebuild) ... ok
+test_chinese_explicit_name_is_guarded (test_evidence.EvidenceTests.test_chinese_explicit_name_is_guarded) ... ok
+test_english_question_extracts_identity (test_evidence.EvidenceTests.test_english_question_extracts_identity) ... ok
+test_generic_interface_words_are_not_plugin_names (test_evidence.EvidenceTests.test_generic_interface_words_are_not_plugin_names) ... ok
+test_known_plugin_receives_specific_evidence_and_constraints (test_evidence.EvidenceTests.test_known_plugin_receives_specific_evidence_and_constraints) ... ok
+test_similar_names_do_not_count_as_same_plugin (test_evidence.EvidenceTests.test_similar_names_do_not_count_as_same_plugin) ... ok
+test_topic_switch_does_not_carry_unknown_plugin (test_evidence.EvidenceTests.test_topic_switch_does_not_carry_unknown_plugin) ... ok
+test_unknown_plugin_followup_does_not_inherit_false_fact (test_evidence.EvidenceTests.test_unknown_plugin_followup_does_not_inherit_false_fact) ... ok
+test_unseen_plugin_names_not_a_fixed_blacklist (test_evidence.EvidenceTests.test_unseen_plugin_names_not_a_fixed_blacklist) ... ok
+test_urls_not_treated_as_plugin_identities (test_evidence.EvidenceTests.test_urls_not_treated_as_plugin_identities) ... ok
+test_alias_boundary_and_wrap_do_not_add_eol (test_quality.QualityTests.test_alias_boundary_and_wrap_do_not_add_eol) ... ok
+test_comparison_preserves_both_topics (test_quality.QualityTests.test_comparison_preserves_both_topics) ... ok
+test_completed_check_does_not_force_failure_clarification (test_quality.QualityTests.test_completed_check_does_not_force_failure_clarification) ... ok
+test_detailed_failure_can_reach_model (test_quality.QualityTests.test_detailed_failure_can_reach_model) ... ok
+test_exact_term_beats_single_expansion_term (test_quality.QualityTests.test_exact_term_beats_single_expansion_term) ... ok
+test_explicit_topic_switch_overrides_followup_prefix (test_quality.QualityTests.test_explicit_topic_switch_overrides_followup_prefix) ... ok
+test_followup_uses_only_active_topic (test_quality.QualityTests.test_followup_uses_only_active_topic) ... ok
+test_incomplete_question_without_context_is_clarified (test_quality.QualityTests.test_incomplete_question_without_context_is_clarified) ... ok
+test_long_followup_chain_keeps_topic_anchor (test_quality.QualityTests.test_long_followup_chain_keeps_topic_anchor) ... ok
+test_named_plugin_shortcut_followup_keeps_entity (test_quality.QualityTests.test_named_plugin_shortcut_followup_keeps_entity) ... ok
+test_negative_recovery_warning_is_allowed (test_quality.QualityTests.test_negative_recovery_warning_is_allowed) ... ok
+test_overclaim_repair_uses_single_shared_budget (test_quality.QualityTests.test_overclaim_repair_uses_single_shared_budget) ... ok
+test_persistent_overclaim_is_not_displayed_as_success (test_quality.QualityTests.test_persistent_overclaim_is_not_displayed_as_success) ... ok
+test_platform_tokens_are_not_plugin_identities (test_quality.QualityTests.test_platform_tokens_are_not_plugin_identities) ... ok
+test_prompt_is_concise_and_old_topic_history_is_excluded (test_quality.QualityTests.test_prompt_is_concise_and_old_topic_history_is_excluded) ... ok
+test_repeated_failure_keeps_context_and_asks_conditions (test_quality.QualityTests.test_repeated_failure_keeps_context_and_asks_conditions) ... ok
+test_valid_citation_does_not_allow_known_overclaim (test_quality.QualityTests.test_valid_citation_does_not_allow_known_overclaim) ... ok
+test_close_waits_for_job (test_ui.UiTests.test_close_waits_for_job) ... ok
+test_configure_then_probe_starts_automatically (test_ui.UiTests.test_configure_then_probe_starts_automatically) ... ok
+test_connection_error_visible_and_copyable (test_ui.UiTests.test_connection_error_visible_and_copyable) ... ok
+test_connection_shows_progress_and_success (test_ui.UiTests.test_connection_shows_progress_and_success) ... ok
+test_dialog_exports_only_after_confirmation_and_window_restores (test_ui.UiTests.test_dialog_exports_only_after_confirmation_and_window_restores) ... ok
+test_draft_survives_previous_answer (test_ui.UiTests.test_draft_survives_previous_answer) ... ok
+test_duplicate_request_blocked (test_ui.UiTests.test_duplicate_request_blocked) ... ok
+test_empty_input (test_ui.UiTests.test_empty_input) ... ok
+test_error_can_be_copied (test_ui.UiTests.test_error_can_be_copied) ... ok
+test_local_clarification_has_accurate_status_and_no_network (test_ui.UiTests.test_local_clarification_has_accurate_status_and_no_network) ... ok
+test_new_session_ignores_late_result (test_ui.UiTests.test_new_session_ignores_late_result) ... ok
+test_preview_and_source (test_ui.UiTests.test_preview_and_source) ... ok
+test_probe_result_survives_new_chat (test_ui.UiTests.test_probe_result_survives_new_chat) ... ok
+test_probe_without_answer_is_warning_not_success (test_ui.UiTests.test_probe_without_answer_is_warning_not_success) ... ok
+test_saving_session_adjustments_does_not_persist_portable_credentials (test_ui.UiTests.test_saving_session_adjustments_does_not_persist_portable_credentials) ... ok
+
+----------------------------------------------------------------------
+Ran 105 tests in 5.415s
+
+OK
+
+Retrieval recall@5: 20/20. Live API evaluation: pending.
+
+{
+  "hit_at_1": 0.75,
+  "hit_at_3": 0.9583333333333334,
+  "hit_at_5": 1.0,
+  "mrr_at_5": 0.8645833333333334,
+  "retrieval_cases": 24,
+  "context_pass": 8,
+  "context_cases": 8,
+  "routing_pass": 8,
+  "routing_cases": 8
+}
+
+{
+  "original_top5_at_least_18_of_20": true,
+  "paraphrase_top5_at_least_95_percent": true,
+  "context_cases_pass": true,
+  "local_boundary_cases_pass": true,
+  "no_live_api": true
+}

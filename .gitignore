@@ -17,3 +17,9 @@ NotepadManualAssistant.demo.json.*.tmp
 /work/
 *.mp4
 
+# Local presentation and demonstration files
+/PPT/
+*.ppt
+*.pptx
+*.pptm
+
