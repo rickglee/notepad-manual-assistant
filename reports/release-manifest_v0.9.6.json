@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "version": "0.9.6",
+  "python": "3.12.9",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "source_sha256": "2350cc67115acc12112bdce4e3f66da4d3b0f8a0a1681773bb85b5542f4bc3f6",
+  "commit": null,
+  "dependencies": {
+    "PySide6-Essentials": "6.12.0",
+    "shiboken6": "6.12.0",
+    "httpx": "0.28.1",
+    "httpcore": "1.0.9",
+    "anyio": "4.15.1",
+    "certifi": "2026.10.19",
+    "h11": "0.16.0",
+    "idna": "3.20",
+    "typing_extensions": "4.16.0",
+    "pyinstaller": "6.22.3",
+    "pyinstaller-hooks-contrib": "2026.9",
+    "altgraph": "0.17.5",
+    "packaging": "26.3",
+    "pefile": "2024.8.26",
+    "pywin32-ctypes": "0.2.3",
+    "setuptools": "84.2.0"
+  },
+  "document_fingerprint": "9bfe5fab09bc27609550c846702460c8ac02c45cf86ca7f7bfce9e6219ea43f7",
+  "runtime": {
+    "version": "0.9.6",
+    "passed": true,
+    "chunks": 376,
+    "sources": 5,
+    "plugin_boundary_pass": true,
+    "clarification_pass": true,
+    "topic_switch_pass": true,
+    "topic_recall_pass": true,
+    "credential_roundtrip_pass": true,
+    "portable_startup_pass": true,
+    "model_review_pass": true,
+    "mode": "offline retrieval, local routing and simulated model review; no API",
+    "frozen": true
+  },
+  "files": {
+    "NotepadManualAssistant_v0.9.6.exe": "2d220d5c807615cc488fc1c812f97728c09929177025ef92509ee584c6f6a269"
+  },
+  "clean_windows_tested": false,
+  "signed": false
+}

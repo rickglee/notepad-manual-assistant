@@ -1,6 +1,6 @@
 {
   "description": "2026-11-17 优化前冻结的开发诊断题集；用于前后对照，不是独立盲测。不调用真实 API。",
-  "version": "0.9.5",
+  "version": "0.9.7",
   "suite_sha256": "da99811fda9a07b4e1b99e846271ecc50f06d6d8722f7df21bd27678be45a086",
   "document_fingerprint": "9bfe5fab09bc27609550c846702460c8ac02c45cf86ca7f7bfce9e6219ea43f7",
   "live_api_called": false,

@@ -1,0 +1,82 @@
+{
+  "version": "0.9.7",
+  "model": "deepseek-flash",
+  "question": "Notepad++ 打开替换对话框的默认快捷键是什么？请只给快捷键。",
+  "document_fingerprint": "9bfe5fab09bc27609550c846702460c8ac02c45cf86ca7f7bfce9e6219ea43f7",
+  "raw_chars": 655488,
+  "groups": {
+    "retrieved": {
+      "calls": [
+        {
+          "stage": "draft",
+          "prompt_tokens": 937,
+          "completion_tokens": 52,
+          "total_tokens": 989,
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 681
+        },
+        {
+          "stage": "review",
+          "prompt_tokens": 1120,
+          "completion_tokens": 283,
+          "total_tokens": 1403,
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 736
+        }
+      ],
+      "kind": "answer",
+      "text": "Ctrl+H [C0022]",
+      "sources": {
+        "C0022": "快捷键速查 / 常用默认快捷键",
+        "C0037": "常见问题 FAQ / 为什么助手不知道我自定义的快捷键或本机配置？",
+        "C0020": "查找替换与正则 / 标记与书签",
+        "C0002": "概览与界面 / 基本界面与打开保存文件",
+        "C0023": "快捷键速查 / 修改快捷键和检查冲突"
+      },
+      "evidence_chars": 847
+    },
+    "full": {
+      "calls": [
+        {
+          "stage": "draft",
+          "prompt_tokens": 163814,
+          "completion_tokens": 33,
+          "total_tokens": 163847,
+          "prompt_cache_hit_tokens": 256,
+          "prompt_cache_miss_tokens": 163558
+        },
+        {
+          "stage": "review",
+          "prompt_tokens": 163974,
+          "completion_tokens": 105,
+          "total_tokens": 164079,
+          "prompt_cache_hit_tokens": 384,
+          "prompt_cache_miss_tokens": 163590
+        }
+      ],
+      "kind": "answer",
+      "text": "Ctrl+H [C9003][C9004]",
+      "sources": {
+        "C9001": "1_概览与界面.md",
+        "C9002": "2_文件与编码.md",
+        "C9003": "3_查找替换与正则.md",
+        "C9004": "4_快捷键速查.md",
+        "C9005": "5_插件与插件管理.md",
+        "C9006": "6_常见问题FAQ.md",
+        "C9007": "config-files.md",
+        "C9008": "editing.md",
+        "C9009": "encoding.md",
+        "C9010": "files.md",
+        "C9011": "getting-started.md",
+        "C9012": "macros.md",
+        "C9013": "plugins.md",
+        "C9014": "preferences.md",
+        "C9015": "searching.md",
+        "C9016": "session.md",
+        "C9017": "user-interface.md",
+        "C9018": "views.md"
+      },
+      "evidence_chars": 655488
+    }
+  }
+}

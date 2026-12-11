@@ -1,0 +1,15 @@
+{
+  "version": "0.6",
+  "passed": true,
+  "chunks": 376,
+  "sources": 5,
+  "plugin_boundary_pass": true,
+  "clarification_pass": true,
+  "topic_switch_pass": true,
+  "mode": "offline retrieval, plugin boundary, clarification and topic switch; no API",
+  "frozen": true,
+  "exe_sha256": "b3ecc1c66a50ed420f7c0c859ae153a172ade34807b6e4dae315358351f94945",
+  "isolated_directory": true,
+  "python_removed_from_path": true,
+  "clean_windows_without_python_tested": false
+}

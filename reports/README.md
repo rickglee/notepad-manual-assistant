@@ -1,6 +1,6 @@
 # 版本与验证记录
 
-历史验证文件保存在 `history/v<版本>`，按下表从早到晚查看。当前版本为 **v0.9.5**。构建或评测会更新 `reports/` 内按当前版本生成的文件。
+历史验证文件保存在 `history/v<版本>`，按下表从早到晚查看。当前版本为 **v0.9.7**。构建或评测会更新 `reports/` 内按当前版本生成的文件。
 
 | 程序版本 | 本地构建或验证日期 | 可查记录 |
 | --- | --- | --- |
@@ -14,6 +14,8 @@
 | v0.9.2 | 2026-11-29 | [发布验证与清单](history/v0.9.2/) |
 | v0.9.3 | 2026-11-29 | [发布验证与清单](history/v0.9.3/) |
 | v0.9.4 | 2026-11-29 | [发布验证与清单](history/v0.9.4/) |
-| v0.9.5 | 2026-11-29 | [发布验证](release-validation_v0.9.5.txt)、[发布清单](release-manifest_v0.9.5.json)、[离线诊断](quality_ci.json)、[真实 API 基础用例](live-smoke_v0.9.5.json) |
+| v0.9.5 | 2026-11-29 | [发布验证](release-validation_v0.9.5.txt)、[发布清单](release-manifest_v0.9.5.json)、[真实 API 基础用例](live-smoke_v0.9.5.json) |
+| v0.9.6 | 2026-12-08 | [发布验证](release-validation_v0.9.6.txt)、[发布清单](release-manifest_v0.9.6.json)、[真实 API 三题复测](live-regression_v0.9.6.json) |
+| v0.9.7 | 2026-12-08 | [发布验证](release-validation_v0.9.7.txt)、[发布清单](release-manifest_v0.9.7.json)、[离线诊断](quality_ci.json) |
 
 同版本有多份自动化记录时，以该版本的 `release-validation` 为发布验证依据。真实 API 报告是两个基础场景的冒烟测试。完整的评测步骤见[测试说明](../docs/testing.md)。

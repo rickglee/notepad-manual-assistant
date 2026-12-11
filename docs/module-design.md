@@ -159,22 +159,7 @@ if unknown:
 
 ## A8 定向追问与回答检查
 
-职责：在条件不足时追问，限制部分过度肯定。输入：问题、上下文、回答及本轮来源。输出：本地决策或校正问题列表。
-
-preflight对无上下文的含糊设置问题、未说明对象的安装失败、尝试后仍失败等有限场景本地追问；其他场景交给模型。answer_issues先校验引用编号，再检查少数最常见原因、保证恢复等高强度措辞，并避免把不能保证恢复等否定句当成承诺。该规则可能漏检或过度要求改写，不是通用事实验证器。
-
-[npp_assistant/answer_policy.py:44–49](../npp_assistant/answer_policy.py#L44-L49)
-
-```python
-def answer_issues(text, sources):
-    allowed={c['id'] for c in sources}
-    citations=set(re.findall(r'\[(C\d+)\]',text))
-    issues=[]
-    if not citations or not citations<=allowed:
-        issues.append('引用编号缺失或不属于本轮证据')
-```
-
-程序会把初检发现的问题交给自查模型，并用同一规则检查最终答复。引用编号和特定措辞由程序检查，结论与片段正文的语义对应由模型复核。[查看自查编排](../npp_assistant/qa.py#L95)
+条件不足时，preflight 根据问题和上下文决定是否追问；response_guidance 为生成步骤提供答复提示。程序在初稿和复核稿上调用 valid_citations，检查是否有引用及编号是否属于本轮证据。模型对照原文复核结论和适用条件。[查看问答编排](../npp_assistant/qa.py)
 
 ## A9 RAG 问答编排
 

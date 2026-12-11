@@ -39,22 +39,3 @@ def response_guidance(question, query):
     if re.search(r'区别|不同|两者',question):
         return '本轮是比较问题：直接比较相关差异和选择条件，避免附带无关操作教程。'
     return '本轮优先直接解决当前问题。简单操作使用简短结论和编号步骤，通常不超过约300字；只有影响本次操作的风险才补充提醒。复杂正则等问题可适当展开。'
-
-
-def answer_issues(text, sources):
-    allowed={c['id'] for c in sources}
-    citations=set(re.findall(r'\[(C\d+)\]',text))
-    issues=[]
-    if not citations or not citations<=allowed:
-        issues.append('引用编号缺失或不属于本轮证据')
-    # Conservative wording rules for known overclaims. We do not infer semantic
-    # support from lexical overlap, nor treat negative warnings as positive proof.
-    strong=r'最常见(?:的)?原因|唯一(?:的)?原因|一定(?:能|可以)(?:恢复|找回)|保证(?:能|可以)?(?:恢复|找回)|(?:不是|并非)因为(?:网络|管理员权限)|(?:与|跟)(?:网络|权限|管理员权限)(?:无关|没有关系)'
-    for match in re.finditer(strong,text):
-        prefix=re.split(r'[。！？!?；;\n，,]',text[:match.start()])[-1][-20:]
-        # "不能保证恢复" and "不要认定最常见原因" are themselves boundary statements.
-        if re.search(r'不能|无法|不(?:能|应|要|是)|并非|不可|未(?:能|必)|没有依据|不足以',prefix):
-            continue
-        issues.append('含未核验的高强度断言，请改为证据支持的检查建议或明确不确定性')
-        break
-    return issues

@@ -1,8 +1,8 @@
 import re
 import unittest
-from npp_assistant.answer_policy import answer_issues, preflight
+from unittest.mock import Mock
+from npp_assistant.answer_policy import preflight
 from npp_assistant.conversation import Conversation
-from npp_assistant.diagnostics import AppError
 from npp_assistant.evidence import plugin_names
 from npp_assistant.knowledge import load_knowledge
 from npp_assistant.qa import Assistant
@@ -118,36 +118,17 @@ class QualityTests(unittest.TestCase):
     def test_platform_tokens_are_not_plugin_identities(self):
         self.assertEqual(plugin_names('Win11 x64 下 NppExec 插件如何使用？'),['NppExec'])
 
-    def test_valid_citation_does_not_allow_known_overclaim(self):
-        issues=answer_issues('最常见原因就是没有勾选。[C0001]',[dict(id='C0001')])
-        self.assertTrue(issues)
-        self.assertEqual(answer_issues('先检查是否勾选。[C0001]',[dict(id='C0001')]),[])
-
-    def test_negative_recovery_warning_is_allowed(self):
-        for text in ('不能保证恢复。[C0001]','这不是唯一原因。[C0001]','不要认定这是最常见原因。[C0001]'):
-            self.assertEqual(answer_issues(text,[dict(id='C0001')]),[],text)
-
-    def test_overclaim_is_corrected_in_the_single_review(self):
-        class Fake:
-            def __init__(self):self.calls=0
-            def chat(fake,messages):
-                fake.calls+=1
-                identifier=re.search(r'\[(C\d+)\]',messages[-1]['content'] if fake.calls==1 else messages[-3]['content']).group(1)
-                return ('最常见原因是没有勾选。' if fake.calls==1 else '先检查是否勾选。')+f'[{identifier}]'
-        fake=Fake()
-        answer=self.assistant.ask('插件安装按钮灰色怎么办？',Conversation(),fake)
-        self.assertEqual(fake.calls,2)
-        self.assertNotIn('最常见',answer.text)
-
-    def test_persistent_overclaim_is_not_displayed_as_success(self):
-        class Fake:
-            def __init__(self):self.calls=0
-            def chat(fake,messages):
-                fake.calls+=1
-                return '保证恢复。[C99999]'
-        fake=Fake()
-        with self.assertRaises(AppError):self.assistant.ask('怎样恢复备份？',Conversation(),fake)
-        self.assertEqual(fake.calls,2)
+    def test_reviewed_wording_is_not_filtered_by_the_program(self):
+        for wording in ('不保证恢复', '保证恢复', '唯一原因', '最常见的原因'):
+            with self.subTest(wording=wording):
+                reviewed = f'手册如何使用“{wording}”一词？[C0008]'
+                client = Mock()
+                client.chat.side_effect = [reviewed, reviewed]
+                answer = self.assistant.ask('如何把文件转为 UTF-8？', Conversation(), client)
+                self.assertEqual(answer.text, reviewed)
+                self.assertEqual(client.chat.call_count, 2)
+                request = client.chat.call_args.args[0][-1]['content']
+                self.assertEqual(request, '请对照本轮参考文档复核初稿及引用，并给出最终答复。')
 
     def test_prompt_is_concise_and_old_topic_history_is_excluded(self):
         c=Conversation()
